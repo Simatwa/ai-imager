@@ -105,7 +105,39 @@ async function downloadImage(e, url) {
   }
 }
 
-/* Highlight active nav link */
+/* ── Docs tab switcher ────────────────────────── */
+function switchTab(group, tab) {
+  const panels = document.querySelectorAll(`[id^="${group}-"]`);
+  panels.forEach(p => p.classList.add('hidden'));
+
+  const active = document.getElementById(`${group}-${tab}`);
+  if (active) active.classList.remove('hidden');
+
+  const tabGroup = active ? active.closest('.docs-section') || document : document;
+  const buttons = tabGroup.querySelectorAll(`.tabs[data-tab-group="${group}"] .tab-btn`);
+  buttons.forEach((btn, i) => {
+    const labels = ['curl','python','js'];
+    btn.classList.toggle('active', labels[i] === tab);
+  });
+}
+
+/* ── Docs sidebar active link on scroll ──────── */
+(function initDocsSidebar() {
+  const links = document.querySelectorAll('.sidebar-link[href^="#"]');
+  if (!links.length) return;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const link = document.querySelector(`.sidebar-link[href="#${entry.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  document.querySelectorAll('.docs-section[id]').forEach(s => observer.observe(s));
+})();
+
+/* ── Highlight active nav link ────────────────── */
 (function() {
   const path = window.location.pathname;
   document.querySelectorAll('.nav-links a').forEach(a => {

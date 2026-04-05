@@ -211,6 +211,12 @@ def API(
         return resp
 
     @api_config.imager_error_handler()
+    @app.route("/docs")
+    def api_docs():
+        """API documentation page"""
+        return render_template("docs.html")
+
+    @api_config.imager_error_handler()
     @app.route("/v1/history", methods=["GET"])
     def image_history():
         # args : amount  category
