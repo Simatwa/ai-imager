@@ -8,6 +8,7 @@ A Flask-based web application for generating and manipulating images using free 
 - Magic Studio image generation (Casper Tech APIs, DeepAI fallback)
 - Image + Mask editing
 - Image Variations
+- Image to Prompt (analyse uploaded image → extract colours/brightness/composition via PIL → generate creative AI prompt via Casper Gemini)
 - Session-based generation history
 - Interactive API documentation at `/docs`
 - Branded JSON viewer for browser API access
@@ -61,6 +62,8 @@ LICENSE                - GNU GPL v3.0
 | `/v1/image/bing/generate` | POST — Magic Studio |
 | `/v1/image/mask/generate` | POST — Image + mask |
 | `/v1/image/variation/generate` | POST — Image variation |
+| `/v1/image/analyze` | GET — Image-to-Prompt form |
+| `/v1/image/analyze/generate` | POST — Analyse image, return JSON `{prompt, palette, error}` |
 | `/v1/history` | GET — Session history (browser: branded JSON viewer) |
 | `/docs` | API reference page |
 | `/terms` | Terms of Service |

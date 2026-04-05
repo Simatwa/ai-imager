@@ -217,6 +217,31 @@ def API(
         base_url = request.host_url.rstrip("/")
         return render_template("docs.html", base_url=base_url)
 
+    @api_config.imager_error_handler()
+    @app.route("/v1/image/analyze", methods=["GET"])
+    def analyze_form():
+        """Image-to-prompt form"""
+        return render_template("analyze.html")
+
+    @api_config.imager_error_handler()
+    @app.route("/v1/image/analyze/generate", methods=["POST"])
+    def analyze_image():
+        """Generate a prompt from an uploaded image"""
+        files = api_config.get_from_file("path_to_image")
+        if not files.get("path_to_image"):
+            return jsonify({"prompt": None, "error": api_config.incomplete_form_msg}), 400
+        features = openai._analyze_image_features(files["path_to_image"])
+        result = openai.image_to_prompt(**files)
+        if isinstance(result, list):
+            result = result[0] if result else "Could not generate a prompt."
+        if isinstance(result, str) and not result.startswith("Failed"):
+            return jsonify({
+                "prompt": result,
+                "palette": features.get("hex_colors", []),
+                "error": None
+            })
+        return jsonify({"prompt": None, "error": result or "Failed to analyse image."}), 501
+
     @app.route("/terms")
     def terms():
         return render_template("legal/terms.html")
@@ -243,8 +268,10 @@ def API(
         """Handle v1 routings"""
         if not action in ("prompt", "variation", "mask", "bing"):
             action = "prompt"
+        prefill = request.args.get("prefill", "")
         return render_template(
-            "form.html", category=action, action=f"/v1/image/{action}/generate"
+            "form.html", category=action, action=f"/v1/image/{action}/generate",
+            prefill=prefill
         )
 
     @api_config.imager_error_handler()

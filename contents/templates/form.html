@@ -110,7 +110,8 @@
       <!-- Prompt / Bing: text prompt -->
       <div class="form-group">
         <label>Your Prompt</label>
-        <textarea name="prompt" placeholder="{% if category == 'bing' %}A magical forest at golden hour with fairy lights...{% else %}A futuristic city skyline at night with neon reflections...{% endif %}" rows="5"></textarea>
+        <textarea name="prompt" id="promptTextarea" placeholder="{% if category == 'bing' %}A magical forest at golden hour with fairy lights...{% else %}A futuristic city skyline at night with neon reflections...{% endif %}" rows="5">{{ prefill | default('') }}</textarea>
+        {% if prefill %}<script>document.getElementById('promptTextarea').rows = 7; document.getElementById('promptTextarea').scrollIntoView({behavior:'smooth',block:'center'});</script>{% endif %}
       </div>
       <div class="row-inputs">
         <div class="form-group">
