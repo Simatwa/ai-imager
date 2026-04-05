@@ -1,46 +1,84 @@
-# AI-Imager
+# AI Imager
 
 ## Overview
-A Flask-based web application for generating and manipulating images using AI models — specifically OpenAI's DALL-E and Bing Image Creator.
+A Flask-based web application for generating and manipulating images using free AI APIs from apis.xcasper.space (Casper Technology). No API key required.
 
 ## Features
-- Generate images from text prompts (DALL-E)
-- Edit images using masks
-- Create image variations
-- Generate images with Bing Image Creator
-- History tracking per user session
+- Text to Image generation (DeepAI engine)
+- Magic Studio image generation (Casper Tech APIs, DeepAI fallback)
+- Image + Mask editing
+- Image Variations
+- Session-based generation history
+- Interactive API documentation at `/docs`
+- Branded JSON viewer for browser API access
+- Professional dark-themed UI with gradient accents
+- Legal pages: Terms, Privacy, Disclaimer
 
 ## Architecture
-- **Backend**: Python + Flask
-- **AI**: OpenAI DALL-E API (`openai==0.27.4`), Bing Image Creator
-- **Image Processing**: Pillow
-- **Templates**: Jinja2 HTML templates in `contents/templates/`
-- **Static Assets**: CSS, JS, fonts in `contents/static/`
+- **Backend**: Python 3.8+ + Flask 3.x
+- **AI APIs**: Free APIs from apis.xcasper.space — `/api/ai/deepai` (text-to-image), `/api/ai/magicstudio` (Magic Studio)
+- **No API key required** — all AI calls go through Casper Tech's free endpoints
+- **Templates**: Jinja2 HTML in `contents/templates/`
+- **Static Assets**: CSS, JS, images in `contents/static/`
+- **Sessions**: Cookie-based (`id` cookie, 72hr TTL), history stored in `contents/configs/`
 
 ## Project Structure
 ```
-ai_imager/        - Main Python package
-  __init__.py     - Package init, data directory setup
-  __main__.py     - Entry point
-  web_interface.py - Flask routes and API
-  imager.py       - OpenAI/Bing image generation logic
-  bing.py         - Bing Image Creator integration
-  common.py       - History and utilities
-contents/         - Web assets (templates, static files, uploads)
-run.py            - Replit startup script (port 5000, host 0.0.0.0)
-requirements.txt  - Python dependencies
+ai_imager/
+  __init__.py          - Package init, error handlers
+  web_interface.py     - Flask routes (all pages + API endpoints)
+  imager.py            - AI API integration (Casper Tech / DeepAI)
+  common.py            - History, session utilities
+contents/
+  templates/
+    base.html          - Base layout (nav, professional footer)
+    index.html         - Landing page (hero + tool cards)
+    form.html          - Image generation form
+    docs.html          - Interactive API reference
+    json_pretty.html   - Branded JSON response viewer
+    legal/
+      terms.html       - Terms of Service
+      privacy.html     - Privacy Policy
+      disclaimer.html  - Disclaimer
+  static/
+    css/style.css      - All styles (dark theme, footer, legal, docs, JSON viewer)
+    javascript/        - Frontend JS (form submit, tab switcher, JSON colorizer)
+    image/             - Favicon, static images
+run.py                 - Entry point (Replit, port 5000, host 0.0.0.0)
+requirements.txt       - Python dependencies
+README.md              - Full documentation with deployment guides
+CONTRIBUTING.md        - Contribution guide
+SECURITY.md            - Security policy and vulnerability reporting
+LICENSE                - GNU GPL v3.0
 ```
 
+## Routes
+| Path | Description |
+|------|-------------|
+| `/` | Landing page |
+| `/v1/image/<action>` | Image generation form (prompt, bing, mask, variation) |
+| `/v1/image/prompt/generate` | POST — Text to image |
+| `/v1/image/bing/generate` | POST — Magic Studio |
+| `/v1/image/mask/generate` | POST — Image + mask |
+| `/v1/image/variation/generate` | POST — Image variation |
+| `/v1/history` | GET — Session history (browser: branded JSON viewer) |
+| `/docs` | API reference page |
+| `/terms` | Terms of Service |
+| `/privacy` | Privacy Policy |
+| `/disclaimer` | Disclaimer |
+
 ## Running
-The app starts via `python run.py` on port 5000 with host `0.0.0.0`.
+```bash
+python run.py
+```
+App starts at http://localhost:5000
 
-## Environment Variables
-- `OPENAI_API_KEY` - Required for DALL-E image generation
+## No API Key Needed
+The `openai` package (0.27.4) is installed only for its exception types. All actual image generation uses free Casper Tech APIs — no `OPENAI_API_KEY` required.
 
-## Dependencies
-- Flask >= 2.3.0
-- openai == 0.27.4
-- Pillow
-- appdirs
-- BingImageCreator == 0.1.2.1
-- aiohttp, regex, requests
+## Social / Branding Links
+- Homepage: https://xcasper.space
+- APIs: https://apis.xcasper.space
+- GitHub: https://github.com/xcasper/ai-imager
+
+> Update GitHub URLs in base.html, README.md, CONTRIBUTING.md, and legal pages if your actual GitHub username differs from `xcasper`.

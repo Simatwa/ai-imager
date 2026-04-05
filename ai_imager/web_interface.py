@@ -217,6 +217,18 @@ def API(
         base_url = request.host_url.rstrip("/")
         return render_template("docs.html", base_url=base_url)
 
+    @app.route("/terms")
+    def terms():
+        return render_template("legal/terms.html")
+
+    @app.route("/privacy")
+    def privacy():
+        return render_template("legal/privacy.html")
+
+    @app.route("/disclaimer")
+    def disclaimer():
+        return render_template("legal/disclaimer.html")
+
     @api_config.imager_error_handler()
     @app.route("/v1/history", methods=["GET"])
     def image_history():
