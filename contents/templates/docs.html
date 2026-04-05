@@ -42,10 +42,9 @@
       <h2>Base URL</h2>
       <div class="code-block">
         <div class="code-label">Base URL</div>
-        <pre><code>https://&lt;your-domain&gt;</code></pre>
+        <pre><code>{{ base_url }}</code></pre>
       </div>
-      <p class="docs-note">When running locally, replace <code>&lt;your-domain&gt;</code> with <code>http://localhost:5000</code>.</p>
-    </section>
+          </section>
 
     <!-- Response Format -->
     <section id="response-format" class="docs-section">
@@ -129,7 +128,7 @@
 
       <div id="prompt-curl" class="code-block tab-panel">
         <div class="code-label">cURL</div>
-        <pre><code>curl -X POST https://&lt;your-domain&gt;/v1/image/prompt/generate \
+        <pre><code>curl -X POST {{ base_url }}/v1/image/prompt/generate \
   -F "prompt=A futuristic city skyline at night with neon reflections" \
   -F "total_images=2" \
   -F "image_size=512x512"</code></pre>
@@ -140,7 +139,7 @@
         <pre><code>import requests
 
 resp = requests.post(
-    "https://&lt;your-domain&gt;/v1/image/prompt/generate",
+    "{{ base_url }}/v1/image/prompt/generate",
     data={
         "prompt": "A futuristic city skyline at night with neon reflections",
         "total_images": 2,
@@ -205,7 +204,7 @@ else url.forEach(src => console.log(src));</code></pre>
 
       <div id="magic-curl" class="code-block tab-panel">
         <div class="code-label">cURL</div>
-        <pre><code>curl -X POST https://&lt;your-domain&gt;/v1/image/bing/generate \
+        <pre><code>curl -X POST {{ base_url }}/v1/image/bing/generate \
   -F "prompt=A magical forest at golden hour with fairy lights" \
   -F "total_images=2"</code></pre>
       </div>
@@ -214,7 +213,7 @@ else url.forEach(src => console.log(src));</code></pre>
         <pre><code>import requests
 
 resp = requests.post(
-    "https://&lt;your-domain&gt;/v1/image/bing/generate",
+    "{{ base_url }}/v1/image/bing/generate",
     data={
         "prompt": "A magical forest at golden hour with fairy lights",
         "total_images": 2,
@@ -275,7 +274,7 @@ const { url, error } = await res.json();</code></pre>
 
       <div id="mask-curl" class="code-block tab-panel">
         <div class="code-label">cURL</div>
-        <pre><code>curl -X POST https://&lt;your-domain&gt;/v1/image/mask/generate \
+        <pre><code>curl -X POST {{ base_url }}/v1/image/mask/generate \
   -F "original_image_path=@/path/to/original.png" \
   -F "masked_image_path=@/path/to/mask.png" \
   -F "prompt=A sunlit indoor lounge with a flamingo pool" \
@@ -288,7 +287,7 @@ const { url, error } = await res.json();</code></pre>
 
 with open("original.png", "rb") as orig, open("mask.png", "rb") as mask:
     resp = requests.post(
-        "https://&lt;your-domain&gt;/v1/image/mask/generate",
+        "{{ base_url }}/v1/image/mask/generate",
         files={
             "original_image_path": orig,
             "masked_image_path": mask,
@@ -355,7 +354,7 @@ const { url, error } = await res.json();</code></pre>
 
       <div id="variation-curl" class="code-block tab-panel">
         <div class="code-label">cURL</div>
-        <pre><code>curl -X POST https://&lt;your-domain&gt;/v1/image/variation/generate \
+        <pre><code>curl -X POST {{ base_url }}/v1/image/variation/generate \
   -F "path_to_image=@/path/to/reference.png" \
   -F "total_images=2" \
   -F "image_size=512x512"</code></pre>
@@ -366,7 +365,7 @@ const { url, error } = await res.json();</code></pre>
 
 with open("reference.png", "rb") as img:
     resp = requests.post(
-        "https://&lt;your-domain&gt;/v1/image/variation/generate",
+        "{{ base_url }}/v1/image/variation/generate",
         files={"path_to_image": img},
         data={"total_images": 2, "image_size": "512x512"}
     )
@@ -426,25 +425,25 @@ const { url, error } = await res.json();</code></pre>
       <div id="history-curl" class="code-block tab-panel">
         <div class="code-label">cURL</div>
         <pre><code># Get all history
-curl "https://&lt;your-domain&gt;/v1/history"
+curl "{{ base_url }}/v1/history"
 
 # Get last 5 bing prompts
-curl "https://&lt;your-domain&gt;/v1/history?category=bing&amp;limit=5"
+curl "{{ base_url }}/v1/history?category=bing&amp;limit=5"
 
 # Get only image URLs
-curl "https://&lt;your-domain&gt;/v1/history?target=urls"</code></pre>
+curl "{{ base_url }}/v1/history?target=urls"</code></pre>
       </div>
       <div id="history-python" class="code-block tab-panel hidden">
         <div class="code-label">Python</div>
         <pre><code>import requests
 
 # Full history
-resp = requests.get("https://&lt;your-domain&gt;/v1/history")
+resp = requests.get("{{ base_url }}/v1/history")
 print(resp.json())
 
 # Filter by category and limit
 resp = requests.get(
-    "https://&lt;your-domain&gt;/v1/history",
+    "{{ base_url }}/v1/history",
     params={"category": "bing", "limit": 5}
 )
 print(resp.json())</code></pre>
@@ -494,15 +493,4 @@ console.log(await filtered.json());</code></pre>
 
   </div><!-- /docs-content -->
 </div><!-- /docs-layout -->
-
-<script>
-(function autoFillDomain() {
-  const origin = window.location.origin;
-  document.querySelectorAll('.code-block pre').forEach(el => {
-    if (el.innerHTML.includes('&lt;your-domain&gt;')) {
-      el.innerHTML = el.innerHTML.replace(/https:\/\/&lt;your-domain&gt;/g, origin);
-    }
-  });
-})();
-</script>
 {% endblock %}

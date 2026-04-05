@@ -214,7 +214,8 @@ def API(
     @app.route("/docs")
     def api_docs():
         """API documentation page"""
-        return render_template("docs.html")
+        base_url = request.host_url.rstrip("/")
+        return render_template("docs.html", base_url=base_url)
 
     @api_config.imager_error_handler()
     @app.route("/v1/history", methods=["GET"])
