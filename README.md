@@ -1,168 +1,241 @@
-<h1 align="center">AI-Imager</h1>
+<h1 align="center">AI Imager</h1>
+
 <p align="center">
-<img align="center" width='80px' height='auto' src="https://github.com/Simatwa/ai-imager/raw/main/contents/static/image/favicon.svg" alt="Logo"/><br><br>
-<a href="https://github.com/Simatwa/ai-imager"><img src="https://img.shields.io/static/v1?label=Github&message=passing&logo=github&color=green" alt="Github"/></a>
-<a href="https://github.com/Simatwa/ai-imager/raw/main/LICENSE"><img src="https://img.shields.io/static/v1?label=License&message=GNU v3.0&logo=license&color=yellow" alt="License"/></a>
-<a href="#"><img src="https://visitor-badge.glitch.me/badge?page_id=Simatwa.ai_imager&left_color=lime&right_color=red&left_text=Visitors" alt="visitors"></a>
-<a href="#"><img src="https://img.shields.io/static/v1?label=Development&message=Beta&color=Orange&logo=progress" alt="Progress"/></a>
-<a href="#"><img src="https://img.shields.io/static/v1?label=Code Style&message=Black&color=black&logo=Black" alt="Code-style"/></a>
-<a href="#"><img src="https://img.shields.io/static/v1?label=Coverage&message=80%&color=green" alt="Coverage"/></a>
-<a href="https://wakatime.com/badge/github/Simatwa/ai-imager"><img src="https://wakatime.com/badge/github/Simatwa/ai-imager.svg" alt="wakatime"></a>
+  <img width="80" height="80" src="https://github.com/xcasper/ai-imager/raw/main/contents/static/image/favicon.svg" alt="AI Imager Logo"/>
+  <br><br>
+  <a href="https://github.com/xcasper/ai-imager"><img src="https://img.shields.io/badge/GitHub-ai--imager-181717?logo=github&style=flat-square" alt="GitHub"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-yellow?style=flat-square" alt="License"/></a>
+  <a href="https://apis.xcasper.space"><img src="https://img.shields.io/badge/Powered_by-Casper_Tech_APIs-7c3aed?style=flat-square" alt="Casper Tech APIs"/></a>
+  <a href="https://xcasper.space"><img src="https://img.shields.io/badge/Homepage-xcasper.space-06b6d4?style=flat-square" alt="Homepage"/></a>
+  <img src="https://img.shields.io/badge/Python-3.8+-3776AB?logo=python&logoColor=white&style=flat-square" alt="Python"/>
+  <img src="https://img.shields.io/badge/Flask-3.x-000000?logo=flask&style=flat-square" alt="Flask"/>
+  <img src="https://img.shields.io/badge/No_API_Key-Required-22c55e?style=flat-square" alt="No API Key"/>
 </p>
 
-![Demo](assets/demo.png)
+<p align="center">
+  A modern, open-source web application for generating and manipulating images using free AI APIs — <strong>no API key required</strong>.
+</p>
 
-## Features 
+---
 
-- Generate image from prompt
-  - BingImageCreator
-  - DALL-E (2)
-- Edit image with a mask
-- Generate variant of an image
-- User-friendly web interface
+## Features
 
-## Prerequisites
+- **Text to Image** — Generate images from any text prompt using the DeepAI engine
+- **Magic Studio** — High-quality image generation via Casper Tech APIs
+- **Image + Mask** — Edit specific regions of an image using a text prompt and mask
+- **Image Variations** — Generate creative variations from a reference image
+- **Generation History** — Session-based history of all generated images
+- **API Reference** — Built-in interactive documentation at `/docs`
+- **Branded JSON Viewer** — Visit any API endpoint in a browser for a pretty-printed response
+- **No API Key Required** — Powered by free APIs from [apis.xcasper.space](https://apis.xcasper.space)
+- **Professional Dark UI** — Glassmorphism navbar, gradient accents, responsive layout
 
-1. [OPENAI-API-KEY](https://platform.openai.com/account/api-keys)
-2. [Bing cookies](bing.com) - (*optional*)
-3. [Python >=3.7](Python.org)
+---
 
-## Installation and usage
+## Quick Start
 
-### Installation
+### Prerequisites
 
-If you have enough permissions you can clone from official repo:
+- Python 3.8+
+- pip
 
-```sh
-git clone https://github.com/Simatwa/ai-imager.git
+### Run Locally
+
+```bash
+git clone https://github.com/xcasper/ai-imager.git
 cd ai-imager
-bash install.sh
+pip install -r requirements.txt
+python run.py
 ```
 
-If you're viewing this locally, you can install by executing the `install.sh` script.
- 
- ```sh
-bash install.sh
+Open your browser at **http://localhost:5000**.
+
+---
+
+## Deployment
+
+### Render *(Recommended — Free Tier)*
+
+1. Fork this repo to your GitHub account.
+2. [Create a new Web Service on Render](https://dashboard.render.com/select-repo) and connect your fork.
+3. Set:
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `python run.py`
+   - **Environment:** Python 3
+4. Click **Deploy** — Render auto-deploys on every push.
+
+---
+
+### Heroku
+
+```bash
+# Login and create app
+heroku login
+heroku create your-app-name
+
+# Add Procfile
+echo "web: python run.py" > Procfile
+git add Procfile && git commit -m "chore: add Procfile"
+
+# Deploy
+git push heroku main
 ```
 
-### Usage
+The `run.py` already reads `PORT` from the environment, so no changes are needed.
 
-Once installed, the site can be fired up as follows:
+---
 
-```sh
-ai-imager -k $OPENAI_API_KEY
+### Vercel
+
+Create a `vercel.json` at the project root:
+
+```json
+{
+  "builds": [{ "src": "run.py", "use": "@vercel/python" }],
+  "routes": [{ "src": "/(.*)", "dest": "run.py" }]
+}
 ```
 
-<details>
+Then deploy:
 
-<summary>
-
-Fire up efficiently - *recommended*
-
-</summary>
-
-- Make **KEY** an environment variable
-
-```sh
-export OPENAI_API_KEY=<Your-OPENAI-API-KEY>
+```bash
+npm i -g vercel
+vercel --prod
 ```
 
-- Fire up the server - `$ ai-imager`
+> **Note:** Vercel's Python runtime is serverless. For file uploads and persistent sessions, use Render or Koyeb.
 
-- If yout want to use Bing's model, you have to parse the path to the cookie file during start up introduced by `-cf <path-to-cookie-file.json`.
+---
 
-- Review [how to get the cookie file.](https://github.com/acheong08/EdgeGPT#getting-authentication-require)
+### Koyeb *(Free Tier — No Cold Starts)*
 
-</details>
+1. Go to [app.koyeb.com](https://app.koyeb.com) → **Create App** → **GitHub**.
+2. Connect your fork.
+3. Set:
+   - **Build command:** `pip install -r requirements.txt`
+   - **Run command:** `python run.py`
+   - **Port:** `5000`
+4. Click **Deploy**.
 
-By default,  the server has the following configurations.
+---
 
-<table align="center">
-    <tr>
-        <th>Argument</th>
-        <th>Default</th>
-    </tr>
-    <tr>
-        <td>Port</td>
-        <td>8000</td>
-    </tr>
-    <tr>
-        <td>Logging-level</td>
-        <td>20</td>
-    </tr>
-    <tr>
-        <td>Host</td>
-        <td>False</td>
-    </tr>
-    <tr>
-        <td>Debug</td>
-        <td>False</td>
-    </tr>
-</table>
+### Railway
 
-<details>
+1. Go to [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub Repo**.
+2. Select your fork — Railway auto-detects Python.
+3. Add environment variable `PORT=5000` if required.
+4. Click **Deploy**.
 
-<summary>
+---
 
-Run `$ ai-imager help` for more info.
+### VPS (Ubuntu / Debian)
 
-</summary>
+```bash
+# Install dependencies
+sudo apt update && sudo apt install python3 python3-pip git nginx -y
 
+# Clone and install
+git clone https://github.com/xcasper/ai-imager.git
+cd ai-imager
+pip3 install -r requirements.txt gunicorn
+
+# Run with Gunicorn
+gunicorn -w 4 -b 0.0.0.0:5000 run:app
 ```
 
-usage: ai-imager [-h] [-v] [-k KEY] [-kp PATH] [-l 10-50] [-o PATH]
-                 [-cf COOKIE_FILE] [--host] [--thread] [--debug]
-                 [port ...]
+**Nginx reverse proxy** (`/etc/nginx/sites-available/ai-imager`):
 
-Manipulate images with OpenAI's model
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
 
-positional arguments:
-  port                  Port to start the server
-
-options:
-  -h, --help            show this help message and exit
-  -v, --version         show program's version number and exit
-  -k KEY, --key KEY     OpenAI's API key
-  -kp PATH, --key-path PATH
-                        Path to OpenAI-API-KEY path
-  -l 10-50, --logging-level 10-50
-                        Log level of the app
-  -o PATH, --output PATH
-                        Filepath to log to
-  -cf COOKIE_FILE, --cookie-file COOKIE_FILE
-                        Path to Bing's cookie file
-  --host                Host the site on LAN
-  --thread              Run server in multiple threads
-  --debug               Start as debugging server
-
-This script has no official relation with OpenAI.
-
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}
 ```
 
-</details>
+```bash
+sudo ln -s /etc/nginx/sites-available/ai-imager /etc/nginx/sites-enabled/
+sudo systemctl restart nginx
 
-> **Note** To *developers*, execute the [test.py](test.py) script to run server as you modify the contents.
+# HTTPS via Let's Encrypt
+sudo certbot --nginx -d your-domain.com
+```
 
-## ToDo
+**Systemd service** (`/etc/systemd/system/ai-imager.service`):
 
-- [x] Generate with BingImageCreator
-- [ ] Download button 
-- [ ] Chat feature
-- [ ] Aunthenticate users
+```ini
+[Unit]
+Description=AI Imager
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/ai-imager
+ExecStart=/usr/local/bin/gunicorn -w 4 -b 0.0.0.0:5000 run:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now ai-imager
+```
+
+---
+
+## API Reference
+
+Visit `/docs` in the browser for the full interactive API reference.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/v1/image/prompt/generate` | Text to image |
+| `POST` | `/v1/image/bing/generate` | Magic Studio |
+| `POST` | `/v1/image/mask/generate` | Image + mask edit |
+| `POST` | `/v1/image/variation/generate` | Image variation |
+| `GET`  | `/v1/history` | Session history |
+
+All endpoints accept `multipart/form-data` and return JSON. No authentication required.
+
+---
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+For security issues, see [SECURITY.md](SECURITY.md).
+
+---
+
+## Legal
+
+- [Terms of Service](/terms)
+- [Privacy Policy](/privacy)
+- [Disclaimer](/disclaimer)
+
+---
+
+## License
+
+[GNU General Public License v3.0](LICENSE) — Free to use, modify, and distribute.
+
+---
 
 ## Acknowledgements
 
-- [x] [LawrenceKimutai](https://github.com/LawrenceKimutai)
-<!--
-### Contributors
+- [Casper Technology](https://xcasper.space) — Free AI APIs via [apis.xcasper.space](https://apis.xcasper.space)
+- [LawrenceKimutai](https://github.com/LawrenceKimutai) — Early contributions
+- [Simatwa](https://github.com/Simatwa) — Original project foundation
 
-This project exists thanks to all the people who contribute.
+---
 
-<a href="https://github.com/Simatwa/ai-imager/graphs/contributors">
-<img src="https://contrib.rocks/image?repo=Simatwa/ai-imager" />
-</a>
--->
-
-## Disclaimer
-
-This is not an official OpenAI product. This is a personal project and is not affiliated with OpenAI in any way. Don't sue me.
+<p align="center">
+  <a href="https://xcasper.space">xcasper.space</a> · <a href="https://apis.xcasper.space">Free AI APIs</a> · <a href="https://github.com/xcasper/ai-imager">GitHub</a>
+</p>

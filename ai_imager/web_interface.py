@@ -211,6 +211,50 @@ def API(
         return resp
 
     @api_config.imager_error_handler()
+    @app.route("/docs")
+    def api_docs():
+        """API documentation page"""
+        base_url = request.host_url.rstrip("/")
+        return render_template("docs.html", base_url=base_url)
+
+    @api_config.imager_error_handler()
+    @app.route("/v1/image/analyze", methods=["GET"])
+    def analyze_form():
+        """Image-to-prompt form"""
+        return render_template("analyze.html")
+
+    @api_config.imager_error_handler()
+    @app.route("/v1/image/analyze/generate", methods=["POST"])
+    def analyze_image():
+        """Generate a prompt from an uploaded image"""
+        files = api_config.get_from_file("path_to_image")
+        if not files.get("path_to_image"):
+            return jsonify({"prompt": None, "error": api_config.incomplete_form_msg}), 400
+        features = openai._analyze_image_features(files["path_to_image"])
+        result = openai.image_to_prompt(**files)
+        if isinstance(result, list):
+            result = result[0] if result else "Could not generate a prompt."
+        if isinstance(result, str) and not result.startswith("Failed"):
+            return jsonify({
+                "prompt": result,
+                "palette": features.get("hex_colors", []),
+                "error": None
+            })
+        return jsonify({"prompt": None, "error": result or "Failed to analyse image."}), 501
+
+    @app.route("/terms")
+    def terms():
+        return render_template("legal/terms.html")
+
+    @app.route("/privacy")
+    def privacy():
+        return render_template("legal/privacy.html")
+
+    @app.route("/disclaimer")
+    def disclaimer():
+        return render_template("legal/disclaimer.html")
+
+    @api_config.imager_error_handler()
     @app.route("/v1/history", methods=["GET"])
     def image_history():
         # args : amount  category
@@ -224,8 +268,10 @@ def API(
         """Handle v1 routings"""
         if not action in ("prompt", "variation", "mask", "bing"):
             action = "prompt"
+        prefill = request.args.get("prefill", "")
         return render_template(
-            "form.html", category=action, action=f"/v1/image/{action}/generate"
+            "form.html", category=action, action=f"/v1/image/{action}/generate",
+            prefill=prefill
         )
 
     @api_config.imager_error_handler()
@@ -289,6 +335,26 @@ def API(
             return api_config.format_response(
                 api_config.incomplete_form_msg, http_code=400
             )
+
+    @app.after_request
+    def pretty_json_for_browser(response):
+        """When a browser navigates directly to a JSON endpoint,
+        return a branded pretty-print page instead of raw JSON."""
+        import json as _json
+        is_browser_nav = request.headers.get("Sec-Fetch-Mode") == "navigate"
+        is_json = response.content_type.startswith("application/json")
+        if is_browser_nav and is_json:
+            try:
+                data = _json.loads(response.get_data(as_text=True))
+                pretty = _json.dumps(data, indent=2, ensure_ascii=False)
+                html = render_template("json_pretty.html",
+                                       json_text=pretty,
+                                       endpoint=request.path,
+                                       status=response.status_code)
+                return make_response(html, response.status_code)
+            except Exception:
+                pass
+        return response
 
     launch_configs = {
         "port": port,
