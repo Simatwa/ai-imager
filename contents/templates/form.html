@@ -1,103 +1,157 @@
-{% extends 'base.html' %}
-{% block title %} {{category.capitalize()}} - AI Imager {% endblock %}
-{% block body %}
- <form id='my-form' method="POST" encoding="multipart/form-data">
-{% if category=="prompt" %}
-<div class="create-from-prompt">
-    <h2>Text-to-Image</h2>
-    {% include 'create_from_prompt.html' %}
-    <div id="image-container">
-        <!--image from api is rendered here-->
-    </div><br>
-    <label for="image-description">Describe the image to be generated</label> <br>
-    <textarea id="image-description" name="prompt" cols="100%" rows="20" placeholder="Developed new york city in 2030"></textarea><br>
+{% extends "base.html" %}
 
-    <input type="number" value = "2" max="10" min="1" id="total-images" name="total_images"/> 
-    <label for="total-images">Total Images</label><br>
-    <div class='to-be-hidden'>
-        <select id="image-size" name="image_size">
-            <option value="256x256">256x256</option>
-            <option value="512x512">512x512</option>
-            <option value="1024x1024">1024x1024</option>
-        </select> 
-        <label for="image-size">Images size</label><br>
-    </div>
-
-</div>
-
-{% elif category=="bing" %}
-<div class="create-from-prompt">
-    <h2>Bing Text-to-Image</h2>
-    {% include 'create_with_bing.html' %}
-    <div id="image-container">
-        <!--image from api is rendered here-->
-    </div><br>
-    <label for="image-description">Describe the image to be generated</label> <br>
-    <textarea id="image-description" name="prompt" cols="100%" rows="20" placeholder="Developed new york city in 2030">
-    </textarea><br>
-
-    <input type="number" value = "4" max="20" min="1" id="total-images" name="total_images"/> 
-    <label for="total-images">Total Images</label><br>
-    </div>
-
-</div>
-
-{% elif category=="mask" %} 
-<div class="create-with-mask">
-    <h2>Edit image with mask</h2>
-    {% include 'edit_with_mask.html' %}
-    <div id="image-container">
-        <!--image from api is rendered here-->
-    </div><br>
-    <input type="number" value = "2" max="10" min="1" id="total-images" name="total_images"/>
-    <label for="total-images">No. of images</label><br>
-    <select id="image-size" name="image_size">
-        <option value="256x256">256x256</option>
-        <option value="512x512">512x512</option>
-        <option value="1024x1024">1024x1024</option>
-    </select> 
-    <label for="image-size">Images size</label><br/>
-
-    <label for="image-description">Detail more on the action to be performed</label><br>
-    <textarea id="image-description" name="prompt" cols="80" rows="20" placeholder="A sunlit indoor lounge area with a pool containing a flamingo"></textarea><br>
-
-    <input type="file" id="original-image" name="original_image_path"/>
-    <label for="original-image">Image to be modified</label> <br/>
-
-    <input type="file" id="mask-image" name="masked_image_path"/>
-    <lable for="mask-image">The mask image</lable> <br>
-
-</div>
-
-{% else %} 
-<div class="create-variation">
-    <h2>Another like the other</h2>
-    {% include 'generate_variation.html' %}
-    <p class="further-info">
-            
-    </p>
-    <div id="image-container">
-        <!--image from api is rendered here-->
-    </div><br>
-    <input type="number" value = "2" max="10" min="1" id="total-images" name="total_images"/>
-    <label for="total-images">Total Images</label><br>
-    <select id="image-size" name="image_size">
-        <option value="256x256">256x256</option>
-        <option value="512x512">512x512</option>
-        <option value="1024x1024">1024x1024</option>
-    </select> 
-    <label for="image-size">Images size</label><br/>
-    <input type="file" id="variant-image" name="path_to_image"/>
-    <label for="variant-image">Reference image</label><br>
-
-</div>
-
+{% if category == "prompt" %}
+  {% set page_title = "Text to Image" %}
+  {% set page_desc  = "Describe any scene or style and AI will generate it for you instantly." %}
+  {% set emoji      = "✦" %}
+{% elif category == "bing" %}
+  {% set page_title = "Magic Studio" %}
+  {% set page_desc  = "A creative alternative AI engine with distinct artistic flair." %}
+  {% set emoji      = "✧" %}
+{% elif category == "mask" %}
+  {% set page_title = "Image + Mask" %}
+  {% set page_desc  = "Upload an image and a mask, then describe your edit." %}
+  {% set emoji      = "◈" %}
+{% else %}
+  {% set page_title = "Image Variations" %}
+  {% set page_desc  = "Upload a reference image and generate inspired variations." %}
+  {% set emoji      = "⊞" %}
 {% endif %}
-<button class="send" onclick='return postFormData("{{action}}")'>Send</button>
 
-</form>
+{% block title %}{{ page_title }} — AI Imager{% endblock %}
 
-<div class="action_side">
-    
+{% block body %}
+<div class="form-page">
+
+  <div class="page-header">
+    <a href="/" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12 7H2M6 3L2 7l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to tools
+    </a>
+    <h1>{{ emoji }} {{ page_title }}</h1>
+    <p>{{ page_desc }}</p>
+  </div>
+
+  <div class="form-card">
+    <form id="gen-form" enctype="multipart/form-data">
+
+      {% if category == "mask" %}
+      <!-- Mask: two file uploads + prompt -->
+      <div class="form-group">
+        <label>Original Image</label>
+        <div class="file-upload">
+          <input type="file" name="original_image_path" id="original-image" accept="image/*" onchange="updateFilename(this, 'fname-original')">
+          <div class="file-upload-label">
+            <span class="icon">🖼️</span>
+            <span>Click or drag to upload original image</span>
+            <span class="filename" id="fname-original"></span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Mask Image</label>
+        <div class="file-upload">
+          <input type="file" name="masked_image_path" id="mask-image" accept="image/*" onchange="updateFilename(this, 'fname-mask')">
+          <div class="file-upload-label">
+            <span class="icon">🎭</span>
+            <span>Click or drag to upload mask image</span>
+            <span class="filename" id="fname-mask"></span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Edit Description</label>
+        <textarea name="prompt" placeholder="A sunlit lounge area with a flamingo pool float..." rows="4"></textarea>
+      </div>
+      <div class="row-inputs">
+        <div class="form-group">
+          <label>Number of Images</label>
+          <input type="number" name="total_images" value="1" min="1" max="4">
+        </div>
+        <div class="form-group">
+          <label>Image Size</label>
+          <select name="image_size">
+            <option value="256x256">256 × 256</option>
+            <option value="512x512" selected>512 × 512</option>
+            <option value="1024x1024">1024 × 1024</option>
+          </select>
+        </div>
+      </div>
+
+      {% elif category == "variation" %}
+      <!-- Variation: one file upload -->
+      <div class="form-group">
+        <label>Reference Image</label>
+        <div class="file-upload">
+          <input type="file" name="path_to_image" id="variant-image" accept="image/*" onchange="updateFilename(this, 'fname-variant')">
+          <div class="file-upload-label">
+            <span class="icon">🖼️</span>
+            <span>Click or drag to upload reference image</span>
+            <span class="filename" id="fname-variant"></span>
+          </div>
+        </div>
+      </div>
+      <div class="row-inputs">
+        <div class="form-group">
+          <label>Number of Images</label>
+          <input type="number" name="total_images" value="2" min="1" max="4">
+        </div>
+        <div class="form-group">
+          <label>Image Size</label>
+          <select name="image_size">
+            <option value="256x256">256 × 256</option>
+            <option value="512x512" selected>512 × 512</option>
+            <option value="1024x1024">1024 × 1024</option>
+          </select>
+        </div>
+      </div>
+
+      {% else %}
+      <!-- Prompt / Bing: text prompt -->
+      <div class="form-group">
+        <label>Your Prompt</label>
+        <textarea name="prompt" placeholder="{% if category == 'bing' %}A magical forest at golden hour with fairy lights...{% else %}A futuristic city skyline at night with neon reflections...{% endif %}" rows="5"></textarea>
+      </div>
+      <div class="row-inputs">
+        <div class="form-group">
+          <label>Number of Images</label>
+          <input type="number" name="total_images" value="{% if category == 'bing' %}2{% else %}2{% endif %}" min="1" max="4">
+        </div>
+        {% if category == "prompt" %}
+        <div class="form-group">
+          <label>Image Size</label>
+          <select name="image_size">
+            <option value="256x256">256 × 256</option>
+            <option value="512x512" selected>512 × 512</option>
+            <option value="1024x1024">1024 × 1024</option>
+          </select>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <button type="button" class="btn-generate" id="gen-btn" onclick="submitForm('{{ action }}')">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 1l1.854 5.706L17 9l-6.146 2.294L9 17l-1.854-5.706L1 9l6.146-2.294L9 1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        Generate
+      </button>
+
+    </form>
+  </div>
+
+  <!-- Results area -->
+  <div class="results-section" id="results-section">
+    <div class="loader-wrap" id="loader">
+      <div class="spinner"></div>
+      <span class="loader-text">Generating your image{% if category != "variation" %}s{% endif %}…</span>
+      <span class="loader-sub">This may take 10–30 seconds</span>
+    </div>
+    <div class="error-box" id="error-box">
+      <strong>Generation failed</strong>
+      <span id="error-msg"></span>
+    </div>
+    <div class="results-label" id="results-label">Generated Images</div>
+    <div class="results-grid" id="results-grid"></div>
+  </div>
+
 </div>
 {% endblock %}

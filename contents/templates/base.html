@@ -1,23 +1,53 @@
 <!DOCTYPE html>
-<html lang='En-us'>
-   <head>
-      <meta charset='utf-8'>
-      <meta name='viewport' content='width=device-width, initial-scale=1.0'>
-      <title> {% block title %} AI-Imagery {% endblock %} </title>
-      <link rel='icon' type='image/x-icon' href="{{url_for('static',filename='image/favicon.svg')}}">
-      <link rel='stylesheet' href="{{url_for('static',filename='css/style.css')}}">
-      <script type='text/javascript' src="{{url_for('static',filename='javascript/script.js')}}"></script>
-   </head>
-   <body>
-{% include 'header.html' %}
-{% block body %} {% endblock %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AI Imager{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='image/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
 
-<pre>
-
-</pre>
-
-<div class="footer container"></div>
-   {% block footer %} {% include 'footer.html' %} {% endblock %}
+<!-- Mobile overlay nav -->
+<div class="mobile-overlay" id="mobileOverlay">
+  <span class="mobile-close" onclick="closeMobileNav()">&times;</span>
+  <a href="/" onclick="closeMobileNav()">Home</a>
+  <a href="/v1/image/prompt" onclick="closeMobileNav()">Text to Image</a>
+  <a href="/v1/image/bing" onclick="closeMobileNav()">Magic Studio</a>
+  <a href="/v1/image/mask" onclick="closeMobileNav()">Image + Mask</a>
+  <a href="/v1/image/variation" onclick="closeMobileNav()">Variations</a>
 </div>
+
+<!-- Navbar -->
+<nav class="nav">
+  <a href="/" class="nav-logo">
+    <img src="{{ url_for('static', filename='image/favicon.svg') }}" alt="AI Imager">
+    AI Imager
+  </a>
+  <div class="nav-links">
+    <a href="/v1/image/prompt">Text to Image</a>
+    <a href="/v1/image/bing">Magic Studio</a>
+    <a href="/v1/image/mask">Image + Mask</a>
+    <a href="/v1/image/variation">Variations</a>
+  </div>
+  <div class="hamburger" onclick="openMobileNav()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<main>
+  {% block body %}{% endblock %}
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span class="footer-gradient">AI Imager</span>
+    <span>Powered by <a href="https://apis.xcasper.space" target="_blank">Casper Tech APIs</a> &mdash; Free &amp; unlimited image generation</span>
+    <span>&copy; <script>document.write(new Date().getFullYear())</script> &nbsp;&middot;&nbsp; For personal use only</span>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='javascript/script.js') }}"></script>
 </body>
 </html>
