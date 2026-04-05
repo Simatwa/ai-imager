@@ -296,6 +296,26 @@ def API(
                 api_config.incomplete_form_msg, http_code=400
             )
 
+    @app.after_request
+    def pretty_json_for_browser(response):
+        """When a browser navigates directly to a JSON endpoint,
+        return a branded pretty-print page instead of raw JSON."""
+        import json as _json
+        is_browser_nav = request.headers.get("Sec-Fetch-Mode") == "navigate"
+        is_json = response.content_type.startswith("application/json")
+        if is_browser_nav and is_json:
+            try:
+                data = _json.loads(response.get_data(as_text=True))
+                pretty = _json.dumps(data, indent=2, ensure_ascii=False)
+                html = render_template("json_pretty.html",
+                                       json_text=pretty,
+                                       endpoint=request.path,
+                                       status=response.status_code)
+                return make_response(html, response.status_code)
+            except Exception:
+                pass
+        return response
+
     launch_configs = {
         "port": port,
         "debug": debug,

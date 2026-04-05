@@ -494,4 +494,15 @@ console.log(await filtered.json());</code></pre>
 
   </div><!-- /docs-content -->
 </div><!-- /docs-layout -->
+
+<script>
+(function autoFillDomain() {
+  const origin = window.location.origin;
+  document.querySelectorAll('.code-block pre').forEach(el => {
+    if (el.innerHTML.includes('&lt;your-domain&gt;')) {
+      el.innerHTML = el.innerHTML.replace(/https:\/\/&lt;your-domain&gt;/g, origin);
+    }
+  });
+})();
+</script>
 {% endblock %}
